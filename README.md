@@ -51,6 +51,10 @@ fdc
     sudo fdc
     ```
 
+## Release History
+
+*   **v1.2.1:** Fixed a bug where the selected DNS was not set correctly.
+
 ## License
 
 This is an open-source project licensed under the MIT License.

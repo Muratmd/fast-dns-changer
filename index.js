@@ -62,7 +62,7 @@ async function main() {
     }
 
     const selectedServer = servers.find(s => s.name === selectedServerName);
-    await setDns(selectedServer, t);
+    await platform.setDns(selectedServer, t);
 }
 
 // --- PLATFORMA ÖZEL YARDIMCI FONKSİYONLAR ---
