@@ -65,73 +65,110 @@ async function main() {
     await setDns(selectedServer, t);
 }
 
-// --- YARDIMCI FONKSİYONLAR ---
+// --- PLATFORMA ÖZEL YARDIMCI FONKSİYONLAR ---
 
-async function checkAdminPrivileges(t) {
-    try {
-        await execPromise('net session');
-    } catch (error) {
-        throw new Error(t('adminRequired'));
-    }
-}
-
-async function getActiveInterfaceName(t) {
-    const { stdout } = await execPromise('netsh interface show interface');
-    const lines = stdout.split('\r\n');
-    for (let i = 3; i < lines.length; i++) {
-        const parts = lines[i].trim().split(/\s{2,}/);
-        if (parts.length === 4 && parts[0] === 'Enabled' && parts[1] === 'Connected') {
-            return parts[3];
-        }
-    }
-    throw new Error(t('interfaceNotFound'));
-}
-
-async function clearDnsSettings(interfaceName) {
-    await execPromise(`netsh interface ipv4 set dnsservers name="${interfaceName}" source=dhcp`);
-    try {
-        await execPromise(`netsh interface ipv6 set dnsservers name="${interfaceName}" source=dhcp`);
-    } catch (e) { /* no-op */ }
-}
-
-async function setDns(server, t) {
-    const spinner = ora(t('testingServers')).start();
-    try {
-        await checkAdminPrivileges(t);
-
-        spinner.text = t('testingServer');
-        const interfaceName = await getActiveInterfaceName(t);
-        spinner.info(t('interfaceFound', { interfaceName }));
-
-        spinner.text = t('clearingDns');
-        await clearDnsSettings(interfaceName);
-
-        if (server.ipv4 && server.ipv4.length > 0) {
-            spinner.text = t('settingIpv4', { ip: server.ipv4[0] });
-            await execPromise(`netsh interface ipv4 set dnsservers name="${interfaceName}" static ${server.ipv4[0]} primary`);
-            if (server.ipv4[1]) {
-                await execPromise(`netsh interface ipv4 add dnsserver name="${interfaceName}" ${server.ipv4[1]} index=2`);
+const platform = {
+    async checkAdminPrivileges(t) {
+        if (process.platform === 'win32') {
+            try {
+                await execPromise('net session');
+            } catch (error) {
+                throw new Error(t('adminRequired'));
+            }
+        } else {
+            if (process.getuid() !== 0) {
+                throw new Error(t('adminRequired'));
             }
         }
+    },
 
-        if (server.ipv6 && server.ipv6.length > 0) {
-            spinner.text = t('settingIpv6', { ip: server.ipv6[0] });
-            await execPromise(`netsh interface ipv6 set dnsservers name="${interfaceName}" static ${server.ipv6[0]} primary`);
-            if (server.ipv6[1]) {
-                await execPromise(`netsh interface ipv6 add dnsserver name="${interfaceName}" ${server.ipv6[1]} index=2`);
+    async getActiveInterfaceName(t) {
+        if (process.platform === 'win32') {
+            const { stdout } = await execPromise('netsh interface show interface');
+            const lines = stdout.split('\r\n');
+            for (let i = 3; i < lines.length; i++) {
+                const parts = lines[i].trim().split(/\s{2,}/);
+                if (parts.length === 4 && parts[0] === 'Enabled' && parts[1] === 'Connected') {
+                    return parts[3];
+                }
+            }
+        } else if (process.platform === 'darwin') {
+            const { stdout } = await execPromise('route -n get default | grep "interface:"');
+            const device = stdout.trim().split(':')[1].trim();
+            const { stdout: services } = await execPromise('networksetup -listallnetworkservices');
+            const serviceLines = services.split('\n');
+            for (const line of serviceLines) {
+                const { stdout: port } = await execPromise(`networksetup -gethardwarereport "${line}" | grep "Device: ${device}"`);
+                if (port) return line;
+            }
+        } else if (process.platform === 'linux') {
+            const { stdout } = await execPromise("nmcli -t -f DEVICE,STATE c show --active | grep ‘:activated’");
+            const device = stdout.split(':')[0];
+            if (device) {
+                 const { stdout: conn } = await execPromise(`nmcli -t -f NAME,DEVICE c | grep :${device}`);
+                 return conn.split(':')[0];
             }
         }
+        throw new Error(t('interfaceNotFound'));
+    },
 
-        spinner.text = t('flushingDns');
-        await execPromise('ipconfig /flushdns');
+    async setDns(server, t) {
+        const spinner = ora(t('settingDns')).start();
+        try {
+            await this.checkAdminPrivileges(t);
 
-        spinner.succeed(chalk.bold.green(t('dnsSetSuccess', { serverName: server.name })));
+            spinner.text = t('findingInterface');
+            const interfaceName = await this.getActiveInterfaceName(t);
+            spinner.info(t('interfaceFound', { interfaceName }));
 
-    } catch (error) {
-        spinner.fail(chalk.red(error.message));
-        process.exit(1);
+            const ipv4 = server.ipv4 || [];
+            const ipv6 = server.ipv6 || [];
+
+            if (process.platform === 'win32') {
+                spinner.text = t('clearingDns');
+                await execPromise(`netsh interface ipv4 set dnsservers name="${interfaceName}" source=dhcp`);
+                if (ipv4.length > 0) {
+                    spinner.text = t('settingIpv4', { ip: ipv4[0] });
+                    await execPromise(`netsh interface ipv4 set dnsservers name="${interfaceName}" static ${ipv4[0]} primary`);
+                    if (ipv4[1]) await execPromise(`netsh interface ipv4 add dnsserver name="${interfaceName}" ${ipv4[1]} index=2`);
+                }
+                // Windows IPv6
+                await execPromise(`netsh interface ipv6 set dnsservers name="${interfaceName}" source=dhcp`);
+                if (ipv6.length > 0) {
+                    spinner.text = t('settingIpv6', { ip: ipv6[0] });
+                    await execPromise(`netsh interface ipv6 set dnsservers name="${interfaceName}" static ${ipv6[0]} primary`);
+                    if (ipv6[1]) await execPromise(`netsh interface ipv6 add dnsserver name="${interfaceName}" ${ipv6[1]} index=2`);
+                }
+                spinner.text = t('flushingDns');
+                await execPromise('ipconfig /flushdns');
+
+            } else if (process.platform === 'darwin') {
+                const dnsServers = [...ipv4, ...ipv6].join(' ') || 'empty';
+                spinner.text = t('settingDns');
+                await execPromise(`networksetup -setdnsservers "${interfaceName}" ${dnsServers}`);
+                spinner.text = t('flushingDns');
+                await execPromise('dscacheutil -flushcache; killall -HUP mDNSResponder');
+
+            } else if (process.platform === 'linux') {
+                spinner.text = t('settingDns');
+                if (ipv4.length > 0) await execPromise(`nmcli con mod "${interfaceName}" ipv4.dns "${ipv4.join(' ')}"`);
+                if (ipv6.length > 0) await execPromise(`nmcli con mod "${interfaceName}" ipv6.dns "${ipv6.join(' ')}"`);
+                await execPromise(`nmcli con mod "${interfaceName}" ipv4.ignore-auto-dns yes`);
+                await execPromise(`nmcli con mod "${interfaceName}" ipv6.ignore-auto-dns yes`);
+                // Apply changes
+                await execPromise(`nmcli con down "${interfaceName}" && nmcli con up "${interfaceName}"`);
+                spinner.text = t('flushingDns');
+                try { await execPromise('systemd-resolve --flush-caches'); } catch(e) { /* Ignored if not available */ }
+            }
+
+            spinner.succeed(chalk.bold.green(t('dnsSetSuccess', { serverName: server.name })));
+
+        } catch (error) {
+            spinner.fail(chalk.red(error.message));
+            process.exit(1);
+        }
     }
-}
+};
 
 async function testDnsServer(serverIp) {
     const resolver = new dns.promises.Resolver({ timeout: 2000 });

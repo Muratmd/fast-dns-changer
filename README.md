@@ -18,7 +18,7 @@ This tool automates the entire process:
 -   **Simple & Interactive:** Uses a straightforward interactive menu to let you choose.
 -   **Automatic Setup:** Automatically detects the active network interface and applies the settings (for both IPv4 and IPv6).
 -   **Multi-language:** Automatically detects your system language (supports English and Turkish).
--   **Cross-Platform:** Currently supports Windows. (Future support for macOS and Linux is planned).
+-   **Cross-Platform:** Supports Windows, macOS, and most modern Linux distributions (via NetworkManager).
 
 ## Installation
 
@@ -45,6 +45,11 @@ fdc
 **Important:** To change DNS settings, you must run the command from a terminal with administrator privileges.
 
 -   On **Windows**, open your Start Menu, search for `cmd` or `Command Prompt`, right-click it, and select "Run as administrator".
+-   On **macOS** or **Linux**, prefix the command with `sudo`:
+
+    ```bash
+    sudo fdc
+    ```
 
 ## License
 

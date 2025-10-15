@@ -1,6 +1,6 @@
 {
   "name": "fast-dns-changer",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Measures DNS performance and helps you set the fastest DNS for your system.",
   "main": "index.js",
   "bin": {
@@ -25,5 +25,12 @@
     "windows",
     "node"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Muratmd/fast-dns-changer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Muratmd/fast-dns-changer/issues"
+  }
 }
