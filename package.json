@@ -1,0 +1,29 @@
+{
+  "name": "fast-dns-changer",
+  "version": "1.1.0",
+  "description": "Measures DNS performance and helps you set the fastest DNS for your system.",
+  "main": "index.js",
+  "bin": {
+    "fast-dns-changer": "./index.js",
+    "fdc": "./index.js"
+  },
+  "type": "module",
+  "scripts": {
+    "start": "chcp 65001 && node index.js"
+  },
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "inquirer": "^9.2.20",
+    "ora": "^8.0.1"
+  },
+  "keywords": [
+    "dns",
+    "dns-changer",
+    "performance",
+    "cli",
+    "fast-dns",
+    "windows",
+    "node"
+  ],
+  "license": "MIT"
+}

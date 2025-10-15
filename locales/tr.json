@@ -1,0 +1,22 @@
+
+{
+    "welcome": "🚀 DNS Hızlandırıcı'ya Hoş Geldiniz!",
+    "serversFound": "-> {count} adet DNS sunucusu bulundu.",
+    "testingServers": "DNS sunucuları test ediliyor...",
+    "testingServer": "Test ediliyor: {serverName}",
+    "testsCompleted": "Tüm testler tamamlandı!",
+    "resultsTitle": "📊 Test Sonuçları (En Hızlıdan Yavaşa):",
+    "testFailed": "Başarısız",
+    "promptMessage": "Hangi DNS sunucusunu kullanmak istersiniz?",
+    "cancel": "İptal Et",
+    "operationCancelled": "İşlem iptal edildi.",
+    "adminRequired": "Yönetici yetkileri gerekli. Lütfen terminali 'Yönetici Olarak Çalıştır' seçeneği ile yeniden başlatın.",
+    "interfaceNotFound": "Aktif ve bağlı bir ağ arayüzü bulunamadı.",
+    "interfaceFound": "Ağ arayüzü bulundu: {interfaceName}",
+    "clearingDns": "Mevcut DNS ayarları temizleniyor...",
+    "settingIpv4": "IPv4 DNS ayarlanıyor: {ip}",
+    "settingIpv6": "IPv6 DNS ayarlanıyor: {ip}",
+    "flushingDns": "DNS önbelleği temizleniyor...",
+    "dnsSetSuccess": "DNS başarıyla {serverName} olarak ayarlandı!",
+    "errorOccurred": "❌ Bir hata oluştu: {errorMessage}"
+}

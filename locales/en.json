@@ -1,0 +1,22 @@
+
+{
+    "welcome": "🚀 Welcome to DNS Accelerator!",
+    "serversFound": "-> Found {count} DNS servers.",
+    "testingServers": "Testing DNS servers...",
+    "testingServer": "Testing: {serverName}",
+    "testsCompleted": "All tests completed!",
+    "resultsTitle": "📊 Test Results (Fastest to Slowest):",
+    "testFailed": "Failed",
+    "promptMessage": "Which DNS server would you like to use?",
+    "cancel": "Cancel",
+    "operationCancelled": "Operation cancelled.",
+    "adminRequired": "Administrator privileges are required. Please restart the terminal with 'Run as Administrator'.",
+    "interfaceNotFound": "Could not find an active and connected network interface.",
+    "interfaceFound": "Network interface found: {interfaceName}",
+    "clearingDns": "Clearing current DNS settings...",
+    "settingIpv4": "Setting IPv4 DNS: {ip}",
+    "settingIpv6": "Setting IPv6 DNS: {ip}",
+    "flushingDns": "Flushing DNS cache...",
+    "dnsSetSuccess": "DNS successfully set to {serverName}!",
+    "errorOccurred": "❌ An error occurred: {errorMessage}"
+}
